@@ -665,7 +665,7 @@ router.post('/public',
           signature: razorpaySignature
         }
       } : paymentMethod === 'pending' ? {
-        // Tiered-pricing venue: customer pays at trip-end via customer portal
+        // Pay-on-exit: customer pays the flat fee at trip-end via customer portal
         method: 'pending',
         amount: 0,
         status: 'pending'

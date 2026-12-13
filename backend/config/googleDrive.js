@@ -1,7 +1,7 @@
 const cloudinary = require('cloudinary').v2;
 
 /**
- * Cloudinary Image Upload Service — Cafe Quattro Babulnath Valet
+ * Cloudinary Image Upload Service — Quattro Ristorante Valet
  * Replaces Google Drive (which does not support Service Account uploads to My Drive).
  *
  * Required env variables on Render:

@@ -25,25 +25,6 @@ const loadRazorpaySDK = () =>
     document.body.appendChild(script);
   });
 
-/* ─── Compute tiered parking charge ─────────────────────── */
-const computeTieredCharge = (startTime, tiers) => {
-  if (!tiers || tiers.length === 0) return 100;
-  const elapsedMs = Date.now() - new Date(startTime).getTime();
-  const elapsedHrs = elapsedMs / (1000 * 60 * 60);
-  // Sort tiers by maxHours ascending, nulls (open-ended) last
-  const sorted = [...tiers].sort((a, b) => {
-    if (a.maxHours === null) return 1;
-    if (b.maxHours === null) return -1;
-    return a.maxHours - b.maxHours;
-  });
-  for (const tier of sorted) {
-    if (tier.maxHours === null || elapsedHrs <= tier.maxHours) {
-      return tier.charge;
-    }
-  }
-  return sorted[sorted.length - 1]?.charge || 100;
-};
-
 const STEPS = [
   { key: 'parked',           label: 'Parked' },
   { key: 'recall-requested', label: 'Call for Car' },
@@ -156,7 +137,7 @@ const CustomerDashboard = () => {
     }
   };
 
-  /* ─── Deferred payment handler for tiered-pricing venues ─── */
+  /* ─── Pay-on-exit payment handler (flat fee) ─── */
   const handlePortalPay = useCallback(async (booking, overrideCharge) => {
     if (payingBookingId) return;
     setPayingBookingId(booking._id);
@@ -168,7 +149,7 @@ const CustomerDashboard = () => {
       return;
     }
 
-    // Determine amount based on duration and tiered rules
+    // Flat parking fee
     let charge = overrideCharge || calculateBookingCharge(booking);
 
     // Create Razorpay order
@@ -190,7 +171,7 @@ const CustomerDashboard = () => {
       key: RAZORPAY_KEY,
       amount: orderData.amount,
       currency: orderData.currency || 'INR',
-      name: 'Cafe Quattro Babulnath',
+      name: 'Quattro Ristorante',
       description: `Valet Parking — ${booking.bookingId}`,
       order_id: orderData.orderId,
       prefill: { contact: user?.phone || '' },
@@ -281,12 +262,15 @@ const CustomerDashboard = () => {
                 booking.parking?.startTime || booking.createdAt,
                 booking.parking?.actualEndTime || (booking.status === 'completed' ? booking.updatedAt : null)
               );
-              const computedCharge = calculateBookingCharge(booking, durationInfo.totalMinutes);
+              const computedCharge = calculateBookingCharge(booking);
 
               // Booking is considered paid if paymentStatus is paid, or completed payment status, or cash payment marked, or portalOTP exists
               const isPaid = booking.paymentStatus === 'paid' || booking.payment?.status === 'completed' || booking.payment?.method === 'foc' || !!portalOTP[booking._id];
               const isPayingThis = payingBookingId === booking._id;
               const otpToShow = portalOTP[booking._id] || booking.verification?.otp;
+              // Older pay-on-exit bookings still pay via the portal; new bookings pay on entry (online or cash)
+              const isPayOnExit = booking.payment?.method === 'pending';
+              const isCash = booking.payment?.method === 'cash';
 
               return (
               <motion.div
@@ -391,7 +375,7 @@ const CustomerDashboard = () => {
                 )}
 
                 {/* ── Pay with Razorpay: only when car has ARRIVED (duration is final) ── */}
-                {!isPaid && booking.status === 'arrived' && (
+                {!isPaid && isPayOnExit && booking.status === 'arrived' && (
                   <motion.div
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -409,10 +393,7 @@ const CustomerDashboard = () => {
                       </p>
                       <p style={{ fontSize: '13px', color: '#78350F', margin: 0 }}>
                         Parked for <strong>{durationInfo.text}</strong> →
-                        {' '}Charges: <strong style={{ fontSize: '16px' }}>₹{computedCharge}</strong>
-                        {computedCharge === 250
-                          ? ' (0–2 hrs rate)'
-                          : ' (2+ hrs rate)'}
+                        {' '}Charges: <strong style={{ fontSize: '16px' }}>₹{computedCharge}</strong> (flat)
                       </p>
                     </div>
                     <button
@@ -436,7 +417,7 @@ const CustomerDashboard = () => {
                 )}
 
                 {/* Info notice for parked/in-transit — payment happens on arrival */}
-                {!isPaid && ['parked', 'recall-requested', 'in-transit'].includes(booking.status) && (
+                {!isPaid && isPayOnExit && ['parked', 'recall-requested', 'in-transit'].includes(booking.status) && (
                   <div style={{
                     background: '#F0FDF4', border: '1.5px solid #BBF7D0',
                     borderRadius: '12px', padding: '10px 14px',
@@ -446,8 +427,20 @@ const CustomerDashboard = () => {
                     <AlertCircle size={16} style={{ flexShrink: 0, marginTop: '1px', color: '#16A34A' }} />
                     <span>
                       <strong>Pay on exit.</strong> Payment via Razorpay will be prompted when your car arrives.
-                      Charges: ₹250 (0–2 hrs) · ₹350 (2+ hrs).
+                      Charges: ₹{computedCharge} (flat).
                     </span>
+                  </div>
+                )}
+
+                {!isPaid && isCash && booking.status !== 'completed' && (
+                  <div style={{
+                    background: '#FEF3C7', border: '1.5px solid #FDE68A',
+                    borderRadius: '12px', padding: '10px 14px',
+                    margin: '10px 0 4px', color: '#92400E',
+                    fontSize: '12.5px', display: 'flex', gap: '8px', alignItems: 'flex-start'
+                  }}>
+                    <AlertCircle size={16} style={{ flexShrink: 0, marginTop: '1px', color: '#D97706' }} />
+                    <span><strong>Cash payment:</strong> please pay ₹{booking.payment?.amount || computedCharge} to the valet driver.</span>
                   </div>
                 )}
 

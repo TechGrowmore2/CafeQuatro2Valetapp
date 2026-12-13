@@ -27,11 +27,10 @@ const venueSchema = new mongoose.Schema({
     default: 100,
     min: 0
   },
-  // ── Tiered Pricing ──────────────────────────────────────────
-  // pricingMode: 'flat' uses parkingFee as-is.
-  // 'tiered' uses pricingTiers for duration-based charges.
-  // Booking form hides Razorpay for 'tiered' venues;
-  // customer pays at trip-end via the customer portal.
+  // ── Pricing ─────────────────────────────────────────────────
+  // Only flat pricing (parkingFee) is used. Duration-based tiers were
+  // removed; pricingMode/pricingTiers are kept only so existing
+  // documents still load. They are ignored by the app.
   pricingMode: {
     type: String,
     enum: ['flat', 'tiered'],

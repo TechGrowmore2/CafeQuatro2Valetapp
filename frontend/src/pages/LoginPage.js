@@ -61,7 +61,7 @@ const LoginPage = () => {
           <div className="logo-small">
             <img src={require('../logo.png')} alt="Growmore Parking Solutions" style={{ width: '220px', height: 'auto', objectFit: 'contain' }} />
           </div>
-          <p>Cafe Quattro Babulnath — Valet Parking</p>
+          <p>Quattro Ristorante — Valet Parking</p>
         </motion.div>
 
         <motion.form

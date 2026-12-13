@@ -763,3 +763,36 @@
   margin-bottom: 16px;
   font-weight: 600;
 }
+
+/* ---- Payment Option Toggle (Online / Cash) ---- */
+.cbf-pay-options {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+.cbf-pay-option {
+  flex: 1;
+  padding: 13px 12px;
+  border-radius: 12px;
+  border: 2px solid #E2E8F0;
+  background: #F8FAFC;
+  color: #475569;
+  font-family: 'Lato', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s;
+}
+.cbf-pay-option:hover {
+  border-color: rgba(0, 168, 89, 0.45);
+}
+.cbf-pay-option.active {
+  border-color: #00A859;
+  background: #F0FDF4;
+  color: #00A859;
+  box-shadow: 0 0 0 3px rgba(0, 168, 89, 0.12);
+}

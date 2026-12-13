@@ -1,6 +1,8 @@
 /**
- * Utilities for calculating parked duration and tiered/flat parking fees.
+ * Utilities for parked duration and the flat parking fee.
  */
+
+export const DEFAULT_PARKING_FEE = 100;
 
 export const getParkedDurationInfo = (startTime, endTime = null) => {
   if (!startTime) {
@@ -24,52 +26,18 @@ export const getParkedDurationInfo = (startTime, endTime = null) => {
   return { totalMinutes, hours, mins, text };
 };
 
-export const calculateBookingCharge = (booking, totalMinutesOverride = undefined) => {
-  if (!booking) return 250;
+// Flat fee: independent of parked duration.
+export const calculateBookingCharge = (booking) => {
+  if (!booking) return DEFAULT_PARKING_FEE;
 
   // If already paid with a recorded amount, return that amount
   if (booking.paymentStatus === 'paid' && booking.payment?.amount) {
     return booking.payment.amount;
   }
 
-  // Calculate elapsed time
-  let minutes = totalMinutesOverride;
-  if (minutes === undefined) {
-    const startTime = booking.parking?.startTime || booking.createdAt;
-    const endTime = booking.parking?.actualEndTime || (booking.status === 'completed' ? booking.updatedAt : null);
-    minutes = getParkedDurationInfo(startTime, endTime).totalMinutes;
-  }
-
-  const hoursElapsed = minutes / 60;
-
-  // Determine venue tiers or fallback to Cafe Quattro Babulnath standard tiers (0-2h: 250, 2+h: 350)
   const venue = booking.driver?.venue || booking.venue;
-  const pricingMode = venue?.pricingMode || 'tiered';
-  const tiers = venue?.pricingTiers && venue.pricingTiers.length > 0
-    ? venue.pricingTiers
-    : [
-        { maxHours: 2, charge: 250, label: '0–2 hrs' },
-        { maxHours: null, charge: 350, label: '2+ hrs' }
-      ];
-
-  if (pricingMode === 'tiered' && tiers.length > 0) {
-    const sorted = [...tiers].sort((a, b) => {
-      if (a.maxHours === null) return 1;
-      if (b.maxHours === null) return -1;
-      return a.maxHours - b.maxHours;
-    });
-
-    for (const tier of sorted) {
-      if (tier.maxHours !== null && hoursElapsed <= tier.maxHours) {
-        return tier.charge;
-      }
-    }
-
-    const openTier = sorted.find(t => t.maxHours === null);
-    if (openTier) return openTier.charge;
-    return sorted[sorted.length - 1]?.charge || 350;
+  if (venue && typeof venue.parkingFee === 'number' && venue.parkingFee > 0) {
+    return venue.parkingFee;
   }
-
-  // Flat pricing
-  return booking.payment?.amount || venue?.parkingFee || 250;
+  return DEFAULT_PARKING_FEE;
 };

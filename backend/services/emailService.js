@@ -5,7 +5,7 @@ class EmailService {
     this.apiEnabled = !!process.env.BREVO_API_KEY;
 
     this.fromEmail = process.env.EMAIL_FROM || "tech@growmoreparking.com";
-    this.fromName = process.env.EMAIL_FROM_NAME || "Cafe Quattro Babulnath Valet";
+    this.fromName = process.env.EMAIL_FROM_NAME || "Quattro Ristorante Valet";
 
     if (this.apiEnabled) {
       console.log("✓ Email Service initialized (Brevo API mode ✅)");
@@ -84,7 +84,7 @@ class EmailService {
     vehicleNumber,
     venue
   ) {
-    const subject = `Welcome to Cafe Quattro Babulnath Valet 🚗 — Booking ${bookingId} Confirmed`;
+    const subject = `Welcome to Quattro Ristorante Valet 🚗 — Booking ${bookingId} Confirmed`;
 
     const html = `
 <!DOCTYPE html>
@@ -92,7 +92,7 @@ class EmailService {
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Cafe Quattro Babulnath Valet — Booking Confirmed</title>
+  <title>Quattro Ristorante Valet — Booking Confirmed</title>
 </head>
 <body style="margin:0;padding:0;background:#F9FAFB;font-family:'Segoe UI',Arial,sans-serif;">
 
@@ -106,14 +106,14 @@ class EmailService {
           <td style="background:linear-gradient(135deg,#6B3FA0,#9B6DD6);padding:32px 32px 24px;text-align:center;">
             <p style="margin:0 0 6px;font-size:28px;">🚗</p>
             <h1 style="margin:0;color:#ffffff;font-size:22px;font-weight:800;letter-spacing:0.5px;">Booking Confirmed!</h1>
-            <p style="margin:8px 0 0;color:rgba(255,255,255,0.88);font-size:14px;">Your car is in safe hands at Cafe Quattro Babulnath</p>
+            <p style="margin:8px 0 0;color:rgba(255,255,255,0.88);font-size:14px;">Your car is in safe hands at Quattro Ristorante</p>
           </td>
         </tr>
 
         <!-- Greeting & Booking Details -->
         <tr>
           <td style="padding:28px 32px 16px;">
-            <p style="margin:0 0 18px;font-size:15px;color:#374151;">Hi <strong>${customerName || 'Customer'}</strong>, welcome to Cafe Quattro Babulnath Valet! 👋</p>
+            <p style="margin:0 0 18px;font-size:15px;color:#374151;">Hi <strong>${customerName || 'Customer'}</strong>, welcome to Quattro Ristorante Valet! 👋</p>
 
             <!-- Booking Info Box -->
             <table width="100%" cellpadding="0" cellspacing="0" style="background:#F5F0FF;border-radius:10px;border:1px solid #D4C0F0;margin-bottom:24px;">
@@ -211,7 +211,7 @@ class EmailService {
         <tr>
           <td style="background:#F9FAFB;border-top:1px solid #E5E7EB;padding:20px 32px;text-align:center;">
             <p style="margin:0;font-size:12px;color:#9CA3AF;">Need help? Contact our support at the venue.</p>
-            <p style="margin:8px 0 0;font-size:13px;color:#6B7280;font-weight:600;">Team Cafe Quattro Babulnath</p>
+            <p style="margin:8px 0 0;font-size:13px;color:#6B7280;font-weight:600;">Team Quattro Ristorante</p>
           </td>
         </tr>
 
@@ -238,7 +238,7 @@ class EmailService {
       <p><b>Booking ID:</b> ${bookingId}</p>
       <p><b>Estimated Arrival:</b> ${estimatedMinutes} minutes</p>
       <br/>
-      <p>Thanks,<br/>Team Cafe Quattro Babulnath</p>
+      <p>Thanks,<br/>Team Quattro Ristorante</p>
     `;
 
     return await this.sendEmail(toEmail, subject, html);
@@ -257,9 +257,9 @@ class EmailService {
       <h1 style="letter-spacing: 4px;">${otp}</h1>
       <p><b>OTP Validity:</b> 10 minutes</p>
       <br/>
-      <p><b>Note:</b> Do not share OTP with anyone except the Cafe Quattro Babulnath Valet driver.</p>
+      <p><b>Note:</b> Do not share OTP with anyone except the Quattro Ristorante Valet driver.</p>
       <br/>
-      <p>Thanks,<br/>Team Cafe Quattro Babulnath</p>
+      <p>Thanks,<br/>Team Quattro Ristorante</p>
     `;
 
     return await this.sendEmail(toEmail, subject, html);

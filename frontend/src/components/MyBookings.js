@@ -16,7 +16,7 @@ const getDriverSuggestions = () => {
   const loggedInName = loggedInUser.name || '';
   
   const suggestions = loggedInName ? [loggedInName] : [];
-  const seeds = ['Andheri Driver 1', 'Andheri Driver 2', 'Andheri Supervisor'];
+  const seeds = ['Driver 1', 'Driver 2', 'Supervisor'];
   
   try {
     const recents = JSON.parse(localStorage.getItem('recent_drivers') || '[]');

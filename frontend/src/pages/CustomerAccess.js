@@ -55,7 +55,7 @@ const CustomerAccess = () => {
           style={{ textAlign: 'center', padding: '32px 24px' }}
         >
           <img src={growmoreLogo} alt="Growmore Parking Solutions" style={{ width: '140px', height: 'auto', objectFit: 'contain', marginBottom: '12px', display: 'block', margin: '0 auto 12px' }} />
-          <h2 style={{ fontFamily: "'Lora', serif", color: '#262938', marginBottom: '8px' }}>Cafe Quattro Babulnath Valet</h2>
+          <h2 style={{ fontFamily: "'Lora', serif", color: '#262938', marginBottom: '8px' }}>Quattro Ristorante Valet</h2>
 
           {loading && (
             <>

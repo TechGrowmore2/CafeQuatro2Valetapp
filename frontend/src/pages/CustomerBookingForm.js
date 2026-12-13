@@ -38,16 +38,11 @@ const CustomerBookingForm = () => {
   const [disclaimerAccepted, setDisclaimerAccepted] = useState(false);
   const [disclaimerChecked, setDisclaimerChecked] = useState(false);
 
-  const [paymentAmount, setPaymentAmount] = useState(250);
-  const [paymentMethod, setPaymentMethod] = useState('pending'); // razorpay | cash | pending
+  const [paymentAmount, setPaymentAmount] = useState(100);
+  const [paymentMethod, setPaymentMethod] = useState('razorpay'); // razorpay | cash (pay on entry)
   const [btnState, setBtnState] = useState('idle'); // idle | paying | booking | failed
-  const [venueName, setVenueName] = useState('Cafe Quattro Babulnath');
+  const [venueName, setVenueName] = useState('Quattro Ristorante');
   const [venueLoading, setVenueLoading] = useState(false);
-  const [pricingMode, setPricingMode] = useState('tiered');   // 'flat' | 'tiered'
-  const [pricingTiers, setPricingTiers] = useState([
-    { maxHours: 2, charge: 250, label: '0–2 hrs' },
-    { maxHours: null, charge: 350, label: '2+ hrs' }
-  ]);
 
   // Fetch driver name + venue parking fee & check pending booking
   useEffect(() => {
@@ -56,26 +51,10 @@ const CustomerBookingForm = () => {
       try {
         const res = await axios.get(`${API_URL}/api/auth/driver-info/${driverPhone}`);
         setDriverName(res.data.name || 'Your Valet Driver');
-        if (res.data.parkingFee !== undefined) setPaymentAmount(res.data.parkingFee);
+        if (res.data.parkingFee) setPaymentAmount(res.data.parkingFee);
         if (res.data.venueName) setVenueName(res.data.venueName);
-        if (res.data.pricingMode) {
-          setPricingMode(res.data.pricingMode);
-          if (res.data.pricingMode === 'tiered') {
-            // Tiered venues: no upfront payment — customer pays at trip-end via portal
-            setPaymentMethod('pending');
-          }
-        }
-        if (res.data.pricingTiers && res.data.pricingTiers.length > 0) {
-          setPricingTiers(res.data.pricingTiers);
-        }
       } catch {
-        setDriverName('Cafe Quattro Valet Driver');
-        setPricingMode('tiered');
-        setPricingTiers([
-          { maxHours: 2, charge: 250, label: '0–2 hrs' },
-          { maxHours: null, charge: 350, label: '2+ hrs' }
-        ]);
-        setPaymentMethod('pending');
+        setDriverName('Quattro Ristorante Valet Driver');
       } finally {
         setVenueLoading(false);
       }
@@ -130,7 +109,6 @@ const CustomerBookingForm = () => {
         hasValuables: false,
         valuables: [],
         paymentMethod,
-        pricingMode,
         paymentAmount,
       };
       if (paymentData) {
@@ -163,7 +141,7 @@ const CustomerBookingForm = () => {
     if (!validate()) return;
     if (btnState === 'paying' || btnState === 'booking' || loading) return;
 
-    // ── PENDING (Tiered pricing): create booking directly, no upfront payment ──
+    // ── PENDING (pay on exit): create booking directly, no upfront payment ──
     if (paymentMethod === 'pending') {
       setBtnState('booking');
       setLoading(true);
@@ -243,7 +221,7 @@ const CustomerBookingForm = () => {
         key: RAZORPAY_KEY,
         amount: data.amount,
         currency: data.currency,
-        name: 'Cafe Quattro Babulnath',
+        name: 'Quattro Ristorante',
         description: 'Valet Parking Payment',
         order_id: data.orderId,
         prefill: {
@@ -301,9 +279,8 @@ const CustomerBookingForm = () => {
   const getBtnLabel = () => {
     if (btnState === 'paying') return <><div className="cbf-spinner-ring" style={{ width: 18, height: 18, borderWidth: 2 }} /> Opening Payment Gateway…</>;
     if (btnState === 'booking') return <><div className="cbf-spinner-ring" style={{ width: 18, height: 18, borderWidth: 2 }} /> Creating Your Booking…</>;
-    if (pricingMode === 'tiered') return <>🚗 Register &amp; Park — Pay on Exit</>;
-    if (paymentMethod === 'razorpay') return <><CreditCard size={20} /> Pay ₹{paymentAmount} &amp; Create Booking</>;
-    return <>🚗 Create Booking</>;
+    if (paymentMethod === 'razorpay') return <><CreditCard size={20} /> Pay ₹{paymentAmount} &amp; Book</>;
+    return <><IndianRupee size={20} /> Book &amp; Pay ₹{paymentAmount} Cash</>;
   };
 
   const isBtnBusy = btnState === 'paying' || btnState === 'booking' || loading;
@@ -336,7 +313,7 @@ const CustomerBookingForm = () => {
             <img src={growmoreLogo} alt="Growmore Parking Solutions" style={{ width: '140px', height: 'auto', objectFit: 'contain' }} />
           </div>
           <h2>Booking Confirmed! 🎉</h2>
-          <p>Your vehicle has been registered for valet parking at Cafe Quattro Babulnath.</p>
+          <p>Your vehicle has been registered for valet parking at Quattro Ristorante.</p>
           <div className="cbf-booking-id-box">
             <span>Booking ID</span>
             <strong>{createdBookingId}</strong>
@@ -350,7 +327,7 @@ const CustomerBookingForm = () => {
             <div className="cbf-payment-success-badge" style={{ backgroundColor: '#F0FDF4', borderColor: '#BBF7D0', color: '#166534' }}>
               <ShieldCheck size={16} color="#16A34A" />
               <span>
-                Your car is registered. <strong>Pay on exit</strong> via the customer portal link you'll receive on WhatsApp. (₹250 up to 2 hrs · ₹350 above 2 hrs)
+                Your car is registered. <strong>Pay on exit</strong> via the customer portal link you'll receive on WhatsApp. (Flat ₹{paymentAmount})
               </span>
             </div>
           ) : (
@@ -409,7 +386,7 @@ const CustomerBookingForm = () => {
                   fontFamily: "'Lora', serif",
                   fontSize: '20px', fontWeight: 700,
                   color: '#262938', margin: '0 0 4px',
-                }}>Welcome to Cafe Quattro Babulnath</h2>
+                }}>Welcome to Quattro Ristorante</h2>
                 <p style={{ fontSize: '13px', color: '#64748B', margin: 0 }}>Please read before proceeding</p>
               </div>
 
@@ -425,8 +402,8 @@ const CustomerBookingForm = () => {
                 color: '#334155',
                 fontFamily: "'Lato', sans-serif",
               }}>
-                <p style={{ margin: '0 0 10px', fontWeight: 700, color: '#00A859' }}>Thank you for visiting Cafe Quattro Babulnath.</p>
-                <p style={{ margin: '0 0 8px' }}>Valet services are provided for your convenience. While every care is taken, <strong>Cafe Quattro Babulnath cannot be responsible for theft or damage to the vehicle.</strong></p>
+                <p style={{ margin: '0 0 10px', fontWeight: 700, color: '#00A859' }}>Thank you for visiting Quattro Ristorante.</p>
+                <p style={{ margin: '0 0 8px' }}>Valet services are provided for your convenience. While every care is taken, <strong>Quattro Ristorante cannot be responsible for theft or damage to the vehicle.</strong></p>
                 <p style={{ margin: '0 0 8px' }}>Please ensure <strong>valuable items are safe with you</strong>, outside the car.</p>
                 <p style={{ margin: '0 0 8px' }}>Please allow us <strong>15 mins</strong> to bring the vehicle back to you.</p>
                 <div style={{
@@ -441,11 +418,10 @@ const CustomerBookingForm = () => {
                     🅿️ Parking Charges:
                   </p>
                   <p style={{ margin: 0, fontSize: '13px', fontWeight: 700, color: '#78350F' }}>
-                    • Up to 2 hours (0–2 hrs): <strong>₹250</strong><br />
-                    • Above 2 hours (2+ hrs): <strong>₹350</strong>
+                    • Flat valet charge: <strong>₹{paymentAmount}</strong>
                   </p>
                   <p style={{ margin: '6px 0 0', fontSize: '11.5px', color: '#B45309' }}>
-                    Charges apply based on parked duration. Pay securely on exit via customer portal link.
+                    Pay at the time of booking: online via Razorpay or in cash to the valet driver.
                   </p>
                 </div>
                 <p style={{ margin: 0, fontWeight: 700, color: '#00A859' }}>Hope you enjoy your meal! 🍽️</p>
@@ -484,7 +460,7 @@ const CustomerBookingForm = () => {
           <div style={{ textAlign: 'center', marginBottom: '12px' }}>
             <img src={growmoreLogo} alt="Growmore Parking Solutions" style={{ width: '130px', height: 'auto', objectFit: 'contain' }} />
           </div>
-          <h1>Valet Service for Cafe Quattro Babulnath</h1>
+          <h1>Valet Service for Quattro Ristorante</h1>
           <p>Book your valet parking in seconds</p>
         </div>
 
@@ -539,7 +515,7 @@ const CustomerBookingForm = () => {
             <div className="cbf-venue-fee-row">
               <div className="cbf-venue-fee-info">
                 <span className="cbf-venue-fee-label">
-                  Parking charge
+                  Parking charge at {venueName}
                 </span>
                 {venueLoading ? (
                   <span className="cbf-fee-loading">Loading fee…</span>
@@ -550,70 +526,26 @@ const CustomerBookingForm = () => {
               <div className="cbf-fee-badge">Admin set</div>
             </div>
 
-            {/* Payment Method Toggle — only shown for flat-pricing venues */}
-            {pricingMode !== 'tiered' && (
-            <div className="cbf-field" style={{ marginTop: '16px', marginBottom: '16px' }}>
+            {/* Payment Option — pay on entry */}
+            <div className="cbf-field" style={{ marginTop: '16px', marginBottom: '12px' }}>
               <label>Select Payment Option</label>
-              <div style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>
+              <div className="cbf-pay-options">
                 <button
                   type="button"
-                  style={{
-                    flex: 1, padding: '12px', borderRadius: '10px',
-                    border: paymentMethod === 'razorpay' ? '2.5px solid #00A859' : '2px solid #E2E8F0',
-                    background: paymentMethod === 'razorpay' ? '#F0FDF4' : '#F8FAFC',
-                    color: paymentMethod === 'razorpay' ? '#00A859' : '#475569',
-                    fontWeight: '700', cursor: 'pointer', display: 'flex',
-                    alignItems: 'center', justifyContent: 'center', gap: '8px',
-                    fontFamily: "'Lato', sans-serif", fontSize: '14px', transition: 'all 0.2s'
-                  }}
+                  className={`cbf-pay-option${paymentMethod === 'razorpay' ? ' active' : ''}`}
                   onClick={() => { setPaymentMethod('razorpay'); setBtnState('idle'); }}
                 >
                   <CreditCard size={18} /> Online
                 </button>
                 <button
                   type="button"
-                  style={{
-                    flex: 1, padding: '12px', borderRadius: '10px',
-                    border: paymentMethod === 'cash' ? '2.5px solid #00A859' : '2px solid #E2E8F0',
-                    background: paymentMethod === 'cash' ? '#F0FDF4' : '#F8FAFC',
-                    color: paymentMethod === 'cash' ? '#00A859' : '#475569',
-                    fontWeight: '700', cursor: 'pointer', display: 'flex',
-                    alignItems: 'center', justifyContent: 'center', gap: '8px',
-                    fontFamily: "'Lato', sans-serif", fontSize: '14px', transition: 'all 0.2s'
-                  }}
+                  className={`cbf-pay-option${paymentMethod === 'cash' ? ' active' : ''}`}
                   onClick={() => { setPaymentMethod('cash'); setBtnState('idle'); }}
                 >
                   <IndianRupee size={18} /> Cash
                 </button>
               </div>
             </div>
-            )}
-
-            {/* Tiered Pricing Info — minimal text */}
-            {pricingMode === 'tiered' && (
-              <div style={{
-                background: '#F0FDF4',
-                border: '1.5px solid #BBF7D0',
-                borderRadius: '12px',
-                padding: '12px 16px',
-                marginTop: '12px',
-                marginBottom: '8px',
-                color: '#166534',
-                fontSize: '13px',
-                lineHeight: '1.5'
-              }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                  <span style={{ fontWeight: 800, fontSize: '13.5px' }}>🅿️ Parking Charges:</span>
-                  <span style={{ fontSize: '11px', background: '#DCFCE7', color: '#15803D', fontWeight: 700, padding: '2px 8px', borderRadius: '12px' }}>Pay on Exit</span>
-                </div>
-                <p style={{ margin: '2px 0', fontWeight: 700, fontSize: '13.5px' }}>
-                  0–2 hrs: <strong>₹250</strong> &nbsp;·&nbsp; 2+ hrs: <strong>₹350</strong>
-                </p>
-                <p style={{ margin: '4px 0 0', fontSize: '12px', color: '#15803D', opacity: 0.9 }}>
-                  No upfront payment needed. Pay securely via Razorpay when collecting your car.
-                </p>
-              </div>
-            )}
 
             {/* Cash info note */}
             {paymentMethod === 'cash' && (
@@ -624,14 +556,14 @@ const CustomerBookingForm = () => {
               }}>
                 <AlertCircle size={18} style={{ flexShrink: 0, marginTop: '2px', color: '#D97706' }} />
                 <span>
-                  You selected <strong>Cash Payment</strong>. Please pay <strong>₹{paymentAmount}</strong> in cash to the valet driver upon vehicle handover/collection.
+                  You selected <strong>Cash Payment</strong>. Please pay <strong>₹{paymentAmount}</strong> in cash to the valet driver when you hand over your car.
                 </span>
               </div>
             )}
 
             {paymentMethod === 'razorpay' && (
               <p className="cbf-payment-note">
-                🔒 Secure payment powered by Razorpay. Your booking is confirmed automatically after payment.
+                🔒 Secure payment powered by Razorpay. Booking is created instantly after payment.
               </p>
             )}
 

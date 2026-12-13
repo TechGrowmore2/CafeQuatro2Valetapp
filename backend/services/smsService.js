@@ -92,22 +92,22 @@ class SMSService {
   }
 
   async sendOTP(phone, otp) {
-    const message = `Your Cafe Quattro Babulnath Valet verification OTP is: ${otp}. Valid for 10 minutes. Do not share this code.`;
+    const message = `Your Quattro Ristorante Valet verification OTP is: ${otp}. Valid for 10 minutes. Do not share this code.`;
     return this.sendSimpleSMS(phone, message);
   }
 
   async sendBookingConfirmation(phone, bookingId, recallLink) {
-    const message = `Cafe Quattro Babulnath Valet: Your booking ${bookingId} is confirmed! Track and recall your car: ${recallLink} - Team Cafe Quattro`;
+    const message = `Quattro Ristorante Valet: Your booking ${bookingId} is confirmed! Track and recall your car: ${recallLink} - Team Quattro Ristorante`;
     return this.sendSimpleSMS(phone, message);
   }
 
   async sendRecallNotification(phone, bookingId, estimatedTime) {
-    const message = `Cafe Quattro Babulnath Valet: Your car (${bookingId}) will arrive in ${estimatedTime} minutes. - Team Cafe Quattro`;
+    const message = `Quattro Ristorante Valet: Your car (${bookingId}) will arrive in ${estimatedTime} minutes. - Team Quattro Ristorante`;
     return this.sendSimpleSMS(phone, message);
   }
 
   async sendArrivalNotification(phone, bookingId, otp) {
-    const message = `Cafe Quattro Babulnath Valet: Your car has arrived! Verification OTP: ${otp}. Do not share with anyone. - Team Cafe Quattro`;
+    const message = `Quattro Ristorante Valet: Your car has arrived! Verification OTP: ${otp}. Do not share with anyone. - Team Quattro Ristorante`;
     return this.sendSimpleSMS(phone, message);
   }
 }

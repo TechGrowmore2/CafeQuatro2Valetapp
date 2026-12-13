@@ -271,15 +271,11 @@ router.get('/driver-info/:phone', async (req, res) => {
     }
 
     res.json({
-      name: driver ? driver.name : 'Cafe Quattro Valet Driver',
-      parkingFee: venueObj?.parkingFee ?? 250,
-      venueName: venueObj?.name || 'Cafe Quattro Babulnath',
+      name: driver ? driver.name : 'Quattro Ristorante Valet Driver',
+      parkingFee: venueObj?.parkingFee || 100,
+      venueName: venueObj?.name || 'Quattro Ristorante',
       requiresUpfrontPayment: venueObj?.requiresUpfrontPayment ?? false,
-      pricingMode: venueObj?.pricingMode || 'tiered',
-      pricingTiers: venueObj?.pricingTiers && venueObj.pricingTiers.length > 0 ? venueObj.pricingTiers : [
-        { maxHours: 2, charge: 250, label: '0–2 hrs' },
-        { maxHours: null, charge: 350, label: '2+ hrs' }
-      ]
+      pricingMode: 'flat'
     });
   } catch (error) {
     console.error('Driver info error:', error);

@@ -32,13 +32,13 @@ const seedData = async () => {
     }
 
     // ─────────────────────────────────────────────
-    // CAFFE QUATTRO — MANAGER
+    // QUATTRO RISTORANTE — MANAGER
     // ─────────────────────────────────────────────
     let managerId;
     const manager = await User.findOne({ phone: '7700000001' });
     if (!manager) {
       const mg = await new User({
-        name: 'Caffe Quattro Manager',
+        name: 'Quattro Ristorante Manager',
         phone: '7700000001',
         password: 'Manager123',
         role: 'manager'
@@ -51,51 +51,51 @@ const seedData = async () => {
     }
 
     // ─────────────────────────────────────────────
-    // CAFFE QUATTRO — ANDHERI SUPERVISOR
+    // QUATTRO RISTORANTE — SUPERVISOR
     // ─────────────────────────────────────────────
     let supervisorId;
     const supervisor = await User.findOne({ phone: '8800000001' });
     if (!supervisor) {
       const sv = await new User({
-        name: 'Andheri Supervisor',
+        name: 'Supervisor',
         phone: '8800000001',
         password: 'Super123',
         role: 'supervisor',
         manager: managerId
       }).save();
       supervisorId = sv._id;
-      console.log('✓ Created Andheri Supervisor (8800000001)');
+      console.log('✓ Created Supervisor (8800000001)');
     } else {
       supervisorId = supervisor._id;
-      console.log('- Andheri Supervisor already exists (8800000001)');
+      console.log('- Supervisor already exists (8800000001)');
     }
 
     const driver1 = await User.findOne({ phone: '9900000001' });
     if (!driver1) {
       await new User({
-        name: 'Andheri Driver 1',
+        name: 'Driver 1',
         phone: '9900000001',
         password: 'Driver123',
         role: 'driver',
         supervisor: supervisorId
       }).save();
-      console.log('✓ Created Andheri Driver 1 (9900000001) → assigned to Andheri Supervisor');
+      console.log('✓ Created Driver 1 (9900000001) → assigned to Supervisor');
     } else {
-      console.log('- Andheri Driver 1 already exists (9900000001)');
+      console.log('- Driver 1 already exists (9900000001)');
     }
 
     const driver2 = await User.findOne({ phone: '9900000002' });
     if (!driver2) {
       await new User({
-        name: 'Andheri Driver 2',
+        name: 'Driver 2',
         phone: '9900000002',
         password: 'Driver123',
         role: 'driver',
         supervisor: supervisorId
       }).save();
-      console.log('✓ Created Andheri Driver 2 (9900000002) → assigned to Andheri Supervisor');
+      console.log('✓ Created Driver 2 (9900000002) → assigned to Supervisor');
     } else {
-      console.log('- Andheri Driver 2 already exists (9900000002)');
+      console.log('- Driver 2 already exists (9900000002)');
     }
 
     // ─────────────────────────────────────────────
@@ -103,11 +103,11 @@ const seedData = async () => {
     // ─────────────────────────────────────────────
     const venues = [
       {
-        name: 'Caffe Quattro - Andheri',
+        name: 'Quattro Ristorante',
         requiresUpfrontPayment: false,
         supervisor: supervisorId,
         isActive: true,
-        parkingSpots: ['Caffe Quattro - Andheri']
+        parkingSpots: ['Quattro Ristorante']
       }
     ];
 
@@ -132,7 +132,7 @@ const seedData = async () => {
     // ─────────────────────────────────────────────
     console.log('\n✓ Seed completed successfully!\n');
     console.log('┌─────────────────────────────────────────────────────────────┐');
-    console.log('│               CAFFE QUATTRO — LOGIN CREDENTIALS             │');
+    console.log('│               QUATTRO RISTORANTE — LOGIN CREDENTIALS             │');
     console.log('├─────────────────────────────────────────────────────────────┤');
     console.log('│  ADMIN                                                      │');
     console.log('│    Phone: 7777777777    Password: Admin123                  │');
@@ -140,7 +140,7 @@ const seedData = async () => {
     console.log('│  MANAGER                                                    │');
     console.log('│    Phone: 7700000001    Password: Manager123                │');
     console.log('├─────────────────────────────────────────────────────────────┤');
-    console.log('│  ANDHERI LOCATION                                           │');
+    console.log('│  STAFF                                                      │');
     console.log('│    Supervisor  Phone: 8800000001  Password: Super123        │');
     console.log('│    Driver 1    Phone: 9900000001  Password: Driver123       │');
     console.log('│    Driver 2    Phone: 9900000002  Password: Driver123       │');
@@ -148,9 +148,9 @@ const seedData = async () => {
     console.log('│    QR Link 2: /book/9900000002                              │');
     console.log('├─────────────────────────────────────────────────────────────┤');
     console.log('│  VENUE                                                      │');
-    console.log('│    Caffe Quattro - Andheri                                  │');
+    console.log('│    Quattro Ristorante                                       │');
     console.log('└─────────────────────────────────────────────────────────────┘');
-    console.log('\n📍 Venue: Caffe Quattro - Andheri');
+    console.log('\n📍 Venue: Quattro Ristorante');
     console.log('');
 
     process.exit(0);

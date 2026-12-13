@@ -198,7 +198,7 @@ router.post('/webhook', async (req, res) => {
     }
     // ===== DEFERRED PAYMENT CHECK =====
     // If this webhook has no booking details (driverPhone, customerPhone, vehicleNumber)
-    // it's a payment from the customer portal for an EXISTING booking (tiered pricing).
+    // it's a payment from the customer portal for an EXISTING booking (pay on exit).
     // The booking already exists — just return OK, the /booking-pay endpoint already handled it.
     if (!notes.driverPhone && !notes.customerPhone && !notes.vehicleNumber) {
       console.log(`⏭ Webhook: Skipping order ${orderId} — deferred portal payment for existing booking (no booking details in notes)`);
@@ -366,7 +366,7 @@ router.post('/webhook', async (req, res) => {
 
 
 // POST /api/payment/booking-pay/:bookingId
-// Tiered-pricing deferred payment: Customer pays via Razorpay on the customer portal.
+// Pay-on-exit (flat fee): Customer pays via Razorpay on the customer portal.
 // Verifies payment, updates booking, generates & sends OTP for handover verification.
 router.post('/booking-pay/:bookingId', async (req, res) => {
   try {
@@ -400,7 +400,7 @@ router.post('/booking-pay/:bookingId', async (req, res) => {
       return res.status(200).json({ success: true, message: 'Payment already recorded', alreadyPaid: true });
     }
 
-    // Calculate parking duration and determine tier charge
+    // Flat parking fee (sent by the portal)
     const paidAmount = amount ? parseFloat(amount) : 0;
 
     // Generate OTP for handover verification

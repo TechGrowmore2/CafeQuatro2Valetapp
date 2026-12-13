@@ -1,7 +1,20 @@
 const axios = require('axios');
 
 /**
- * ChatMitra WhatsApp Service — Cafe Quattro Babulnath Valet
+ * Template names — override via env once the new "Quattro Ristorante"
+ * templates are approved in ChatMitra (defaults = currently approved ones).
+ */
+const TEMPLATES = {
+  otp:                 process.env.WA_TPL_OTP                  || 'cafe_quattro_otp_20260731010652',
+  bookingConfirmation: process.env.WA_TPL_BOOKING_CONFIRMATION || 'cafe_quattro2_booking_confirmation_20260904010926',
+  recall:              process.env.WA_TPL_RECALL               || 'cafe_quattro_recall_notification_20260731005839',
+  carArrived:          process.env.WA_TPL_CAR_ARRIVED          || 'cafe_quattro_car_arrived_20260731005920',
+  handoverOtp:         process.env.WA_TPL_HANDOVER_OTP         || 'cafe_quattro_handover_otp_20260731010001',
+  thankYou:            process.env.WA_TPL_THANK_YOU            || 'cafe_quattro_thank_you_20260731010405',
+};
+
+/**
+ * ChatMitra WhatsApp Service — Quattro Ristorante Valet
  * Sends WhatsApp template messages via ChatMitra API.
  * Falls back to MOCK mode if CHATMITRA_API_KEY or CHATMITRA_API_URL are not set.
  *
@@ -22,7 +35,7 @@ class WhatsAppService {
     if (this.enabled) {
       this.apiKey = process.env.CHATMITRA_API_KEY;
       this.apiUrl = process.env.CHATMITRA_API_URL;
-      console.log('✓ ChatMitra WhatsApp Service initialized (Cafe Quattro Babulnath Valet)');
+      console.log('✓ ChatMitra WhatsApp Service initialized (Quattro Ristorante Valet)');
       console.log('   API URL:', this.apiUrl);
     } else {
       console.log('⚠ WhatsApp Service running in MOCK mode (CHATMITRA_API_KEY not configured)');
@@ -92,7 +105,7 @@ class WhatsAppService {
       return this._post(payload, templateName);
     } else {
       // ── MOCK mode ──────────────────────────────────────────────
-      console.log('\n📲 MOCK WhatsApp (Cafe Quattro Babulnath Valet):');
+      console.log('\n📲 MOCK WhatsApp (Quattro Ristorante Valet):');
       console.log(`   To       : ${to}`);
       console.log(`   Template : ${templateName}`);
       if (variables.length) {
@@ -126,7 +139,7 @@ class WhatsAppService {
         messages: [{
           kind: 'template',
           template: {
-            name: 'cafe_quattro_otp_20260731010652',
+            name: TEMPLATES.otp,
             language: 'en_US',
             components: [
               {
@@ -143,9 +156,9 @@ class WhatsAppService {
           }
         }]
       };
-      return this._post(payload, 'cafe_quattro_otp_20260731010652');
+      return this._post(payload, TEMPLATES.otp);
     } else {
-      console.log(`\n📲 MOCK WhatsApp OTP (Cafe Quattro Babulnath Valet): ${otp} to ${phone}\n`);
+      console.log(`\n📲 MOCK WhatsApp OTP (Quattro Ristorante Valet): ${otp} to ${phone}\n`);
       return { success: true, mock: true };
     }
   }
@@ -166,7 +179,7 @@ class WhatsAppService {
         messages: [{
           kind: 'template',
           template: {
-            name: 'cafe_quattro2_booking_confirmation_20260904010926',
+            name: TEMPLATES.bookingConfirmation,
             language: 'en_US',
             components: [
               {
@@ -186,9 +199,9 @@ class WhatsAppService {
           }
         }]
       };
-      return this._post(payload, 'cafe_quattro2_booking_confirmation_20260904010926');
+      return this._post(payload, TEMPLATES.bookingConfirmation);
     } else {
-      console.log('\n📲 MOCK WhatsApp Booking Confirmation (Cafe Quattro): ' + bookingId + ' to ' + phone + '\n');
+      console.log('\n📲 MOCK WhatsApp Booking Confirmation (Quattro Ristorante): ' + bookingId + ' to ' + phone + '\n');
       return { success: true, mock: true };
     }
   }
@@ -203,12 +216,12 @@ class WhatsAppService {
    * Booking: {{1}}
    * Estimated arrival: {{2}} minutes
    * Please be ready at the pickup point.
-   * - Team Cafe Quattro
+   * - Team Quattro Ristorante
    */
   async sendRecallNotification(phone, bookingId, estimatedMinutes) {
     return this.sendTemplate(
       phone,
-      'cafe_quattro_recall_notification_20260731005839',
+      TEMPLATES.recall,
       [String(bookingId), String(estimatedMinutes)]
     );
   }
@@ -221,8 +234,8 @@ class WhatsAppService {
    * Message:
    * ✅ Your car has arrived at the pickup point!
    * You will receive your handover number in the next message.
-   * Please have it ready to show the Cafe Quattro valet driver.
-   * - Team Cafe Quattro
+   * Please have it ready to show the Quattro Ristorante valet driver.
+   * - Team Quattro Ristorante
    *
    * MSG 2 — Template: cafe_quattro_handover_otp_20260731010001  (AUTHENTICATION — APPROVED)
    * Variables: {{1}} = OTP  — Copy Code button
@@ -234,7 +247,7 @@ class WhatsAppService {
     // MSG 1: UTILITY — car arrived notice (no variables)
     const notify = await this.sendTemplate(
       phone,
-      'cafe_quattro_car_arrived_20260731005920',
+      TEMPLATES.carArrived,
       []
     );
 
@@ -249,7 +262,7 @@ class WhatsAppService {
         messages: [{
           kind: 'template',
           template: {
-            name: 'cafe_quattro_handover_otp_20260731010001',
+            name: TEMPLATES.handoverOtp,
             language: 'en_US',
             components: [
               {
@@ -266,9 +279,9 @@ class WhatsAppService {
           }
         }]
       };
-      otpResult = await this._post(payload, 'cafe_quattro_handover_otp_20260731010001');
+      otpResult = await this._post(payload, TEMPLATES.handoverOtp);
     } else {
-      console.log(`\n📲 MOCK WhatsApp Handover OTP (Cafe Quattro Babulnath Valet): ${otp} to ${phone}\n`);
+      console.log(`\n📲 MOCK WhatsApp Handover OTP (Quattro Ristorante Valet): ${otp} to ${phone}\n`);
       otpResult = { success: true, mock: true };
     }
 
@@ -281,16 +294,16 @@ class WhatsAppService {
    * Variables: {{1}} = customerName, {{2}} = bookingId
    *
    * Message:
-   * Thank you for choosing Cafe Quattro Valet, {{1}}! 🙏
+   * Thank you for choosing Quattro Ristorante Valet, {{1}}! 🙏
    * Your booking {{2}} has been completed successfully.
    * We hope you had a seamless experience.
    * It was our pleasure to serve you — we look forward to seeing you again!
-   * – Team Cafe Quattro
+   * – Team Quattro Ristorante
    */
   async sendThankYou(phone, customerName, bookingId) {
     return this.sendTemplate(
       phone,
-      'cafe_quattro_thank_you_20260731010405',
+      TEMPLATES.thankYou,
       [String(customerName || 'Guest'), String(bookingId)]
     );
   }
