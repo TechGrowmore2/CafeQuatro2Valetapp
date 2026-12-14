@@ -418,7 +418,7 @@ router.post('/booking-pay/:bookingId', async (req, res) => {
     };
     booking.paymentStatus = 'paid';
     booking.verification.otp = otp;
-    booking.verification.otpExpiry = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
+    booking.verification.otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes (matches WhatsApp template)
 
     await booking.save();
     console.log(`✓ booking-pay: Payment recorded for booking ${booking.bookingId}, amount ₹${paidAmount}, OTP generated`);

@@ -1,16 +1,16 @@
 const axios = require('axios');
 
 /**
- * Template names — override via env once the new "Quattro Ristorante"
- * templates are approved in ChatMitra (defaults = currently approved ones).
+ * Template names (Quattro Ristorante, registered 2026-12-14 in ChatMitra).
+ * Each can be overridden via env without a code change.
  */
 const TEMPLATES = {
-  otp:                 process.env.WA_TPL_OTP                  || 'cafe_quattro_otp_20260731010652',
-  bookingConfirmation: process.env.WA_TPL_BOOKING_CONFIRMATION || 'cafe_quattro2_booking_confirmation_20260904010926',
-  recall:              process.env.WA_TPL_RECALL               || 'cafe_quattro_recall_notification_20260731005839',
-  carArrived:          process.env.WA_TPL_CAR_ARRIVED          || 'cafe_quattro_car_arrived_20260731005920',
-  handoverOtp:         process.env.WA_TPL_HANDOVER_OTP         || 'cafe_quattro_handover_otp_20260731010001',
-  thankYou:            process.env.WA_TPL_THANK_YOU            || 'cafe_quattro_thank_you_20260731010405',
+  otp:                 process.env.WA_TPL_OTP                  || 'quattro_ristorante_otp_20261214170404',
+  bookingConfirmation: process.env.WA_TPL_BOOKING_CONFIRMATION || 'quattro_ristorante_booking_confirmation_20261214170227',
+  recall:              process.env.WA_TPL_RECALL               || 'quattro_ristorante_recall_notification_20261214171052',
+  carArrived:          process.env.WA_TPL_CAR_ARRIVED          || 'quattro_ristorante_car_arrived_20261214171740',
+  handoverOtp:         process.env.WA_TPL_HANDOVER_OTP         || 'quattro_ristorante_handover_otp_20261214170501',
+  thankYou:            process.env.WA_TPL_THANK_YOU            || 'quattro_ristorante_thank_you_20261214170912',
 };
 
 /**
@@ -19,11 +19,12 @@ const TEMPLATES = {
  * Falls back to MOCK mode if CHATMITRA_API_KEY or CHATMITRA_API_URL are not set.
  *
  * ✅ Templates registered in ChatMitra dashboard:
- *   - cafe_quattro_otp_20260731010652                    (AUTHENTICATION — APPROVED)
- *   - cafe_quattro_handover_otp_20260731010001           (AUTHENTICATION — APPROVED)
- *   - cafe_quattro_car_arrived_20260731005920            (UTILITY — APPROVED)
- *   - cafe_quattro_recall_notification_20260731005839    (UTILITY — APPROVED)
- *   - cafe_quattro_thank_you_20260731010405              (UTILITY — APPROVED)
+ *   - quattro_ristorante_otp_20261214170404                    (AUTHENTICATION)
+ *   - quattro_ristorante_handover_otp_20261214170501           (AUTHENTICATION)
+ *   - quattro_ristorante_booking_confirmation_20261214170227   (UTILITY)
+ *   - quattro_ristorante_car_arrived_20261214171740            (UTILITY)
+ *   - quattro_ristorante_recall_notification_20261214171052    (UTILITY)
+ *   - quattro_ristorante_thank_you_20261214170912              (UTILITY)
  */
 class WhatsAppService {
   constructor() {
@@ -121,14 +122,14 @@ class WhatsAppService {
   // ─────────────────────────────────────────────────────────────
 
   /**
-   * Template: cafe_quattro_otp_20260731010652
+   * Template: quattro_ristorante_otp_20261214170404
    * Category: AUTHENTICATION — APPROVED
    * Variables: {{1}} = OTP code
    * Button: Copy Code
    *
    * Message:
    * {{1}} is your verification code.
-   * Expires in 1 minute.
+   * Expires in 10 minutes.
    */
   async sendOTP(phone, otp) {
     const to = this._formatPhone(phone);
@@ -164,10 +165,12 @@ class WhatsAppService {
   }
 
   /**
-   * Template: cafe_quattro2_booking_confirmation_20260904010926
+   * Template: quattro_ristorante_booking_confirmation_20261214170227
    * Category: UTILITY - APPROVED
    * Body variables: {{1}} = customerName, {{2}} = bookingId
-   * Button (index 0): URL suffix = accessToken (Track my car)
+   * Button (index 0): URL suffix = accessToken ("Track my Valet Booking")
+   * Body: "Hi {{1}} 👋, Your Quattro Ristorante Valet booking is confirmed!
+   *        🚗 Booking ID: {{2}} ... HOW IT WORKS – 4 EASY STEPS ..."
    */
   async sendBookingConfirmation(phone, customerName, bookingId, accessToken) {
     const to = this._formatPhone(phone);
@@ -207,7 +210,7 @@ class WhatsAppService {
   }
 
   /**
-   * Template: cafe_quattro_recall_notification_20260731005839
+   * Template: quattro_ristorante_recall_notification_20261214171052
    * Category: UTILITY — APPROVED
    * Variables: {{1}} = bookingId, {{2}} = estimatedMinutes
    *
@@ -216,7 +219,7 @@ class WhatsAppService {
    * Booking: {{1}}
    * Estimated arrival: {{2}} minutes
    * Please be ready at the pickup point.
-   * - Team Quattro Ristorante
+   * - Quattro Ristorante Valet
    */
   async sendRecallNotification(phone, bookingId, estimatedMinutes) {
     return this.sendTemplate(
@@ -229,7 +232,7 @@ class WhatsAppService {
   /**
    * ── ARRIVAL NOTIFICATION — 2 messages sent back-to-back ──────────────
    *
-   * MSG 1 — Template: cafe_quattro_car_arrived_20260731005920  (UTILITY — APPROVED)
+   * MSG 1 — Template: quattro_ristorante_car_arrived_20261214171740  (UTILITY — APPROVED)
    * Variables: None
    * Message:
    * ✅ Your car has arrived at the pickup point!
@@ -237,11 +240,11 @@ class WhatsAppService {
    * Please have it ready to show the Quattro Ristorante valet driver.
    * - Team Quattro Ristorante
    *
-   * MSG 2 — Template: cafe_quattro_handover_otp_20260731010001  (AUTHENTICATION — APPROVED)
+   * MSG 2 — Template: quattro_ristorante_handover_otp_20261214170501  (AUTHENTICATION — APPROVED)
    * Variables: {{1}} = OTP  — Copy Code button
    * Message:
    * {{1}} is your verification code.
-   * Expires in 15 minutes.
+   * Expires in 10 minutes.
    */
   async sendArrivalNotification(phone, bookingId, otp) {
     // MSG 1: UTILITY — car arrived notice (no variables)
@@ -289,7 +292,7 @@ class WhatsAppService {
   }
 
   /**
-   * Template: cafe_quattro_thank_you_20260731010405
+   * Template: quattro_ristorante_thank_you_20261214170912
    * Category: UTILITY — APPROVED
    * Variables: {{1}} = customerName, {{2}} = bookingId
    *
