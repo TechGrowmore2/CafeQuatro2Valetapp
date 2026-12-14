@@ -21,7 +21,7 @@ const emailService = require("./services/emailService");
 // ✅ Socket.io setup
 const io = socketIo(server, {
   cors: {
-    origin: process.env.FRONTEND_URL || "https://cafequattro2valetapp.onrender.com",
+    origin: process.env.FRONTEND_URL || "https://cafequatro2valetapp.onrender.com",
     methods: ["GET", "POST"],
     credentials: true,
   },
@@ -41,7 +41,8 @@ app.use(
           "wss:",
           "ws:",
           "https://api.brevo.com",
-          // Allow both possible backend URLs (single-f frontend + double-f backend)
+          // Live app is cafequatro2 (single t); other spellings kept for safety
+          "https://cafequatro2valetapp.onrender.com",
           "https://cafequattro2valetapp.onrender.com",
           "https://caffequattro2valetapp.onrender.com",
           process.env.FRONTEND_URL,
@@ -55,7 +56,7 @@ app.use(
 
 app.use(
   cors({
-    origin: [process.env.FRONTEND_URL, process.env.ADMIN_PANEL_URL, "https://cafequattro2valetapp.onrender.com"].filter(Boolean),
+    origin: [process.env.FRONTEND_URL, process.env.ADMIN_PANEL_URL, "https://cafequatro2valetapp.onrender.com", "https://cafequattro2valetapp.onrender.com"].filter(Boolean),
     credentials: true,
   })
 );

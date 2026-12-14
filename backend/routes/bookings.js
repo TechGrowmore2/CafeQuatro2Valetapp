@@ -153,7 +153,7 @@ router.post('/',
       });
 
       // Generate direct access link with token
-      const accessLink = `${process.env.FRONTEND_URL || 'https://cafequattro2valetapp.onrender.com'}/customer/access/${booking.accessToken}`;
+      const accessLink = `${process.env.FRONTEND_URL || 'https://cafequatro2valetapp.onrender.com'}/customer/access/${booking.accessToken}`;
       console.log('📱 Access link generated:', accessLink);
       console.log('🔑 Access Token:', booking.accessToken);
 
@@ -572,7 +572,7 @@ router.post('/public',
           }).populate('driver', 'name phone');
           if (racedBooking) {
             console.log(`✓ Public API: Found booking created by concurrent request for order ${razorpayOrderId} (${racedBooking.bookingId})`);
-            const accessLink = `${process.env.FRONTEND_URL || 'https://cafequattro2valetapp.onrender.com'}/customer/access/${racedBooking.accessToken}`;
+            const accessLink = `${process.env.FRONTEND_URL || 'https://cafequatro2valetapp.onrender.com'}/customer/access/${racedBooking.accessToken}`;
             return res.status(200).json({ message: 'Booking already exists', booking: racedBooking, accessLink });
           }
           // Lock holder may have failed - proceed to create
@@ -590,7 +590,7 @@ router.post('/public',
           if (existingBooking) {
             releaseOrderLock(razorpayOrderId);
             console.log(`✓ Public API Deduplication: Booking already exists for order ${razorpayOrderId} (${existingBooking.bookingId})`);
-            const accessLink = `${process.env.FRONTEND_URL || 'https://cafequattro2valetapp.onrender.com'}/customer/access/${existingBooking.accessToken}`;
+            const accessLink = `${process.env.FRONTEND_URL || 'https://cafequatro2valetapp.onrender.com'}/customer/access/${existingBooking.accessToken}`;
             return res.status(200).json({
               message: 'Booking already exists',
               booking: existingBooking,
@@ -611,7 +611,7 @@ router.post('/public',
 
       if (recentVehicleBooking) {
         console.log(`⚠ Vehicle dedup: Booking already exists for vehicle ${vehicleNumberUpper} within last 15 min (${recentVehicleBooking.bookingId})`);
-        const accessLink = `${process.env.FRONTEND_URL || 'https://cafequattro2valetapp.onrender.com'}/customer/access/${recentVehicleBooking.accessToken}`;
+        const accessLink = `${process.env.FRONTEND_URL || 'https://cafequatro2valetapp.onrender.com'}/customer/access/${recentVehicleBooking.accessToken}`;
         return res.status(200).json({
           message: 'Booking already exists for this vehicle',
           booking: recentVehicleBooking,
@@ -722,7 +722,7 @@ router.post('/public',
           }).populate('driver', 'name phone');
 
           if (existingBooking) {
-            const accessLink = `${process.env.FRONTEND_URL || 'https://cafequattro2valetapp.onrender.com'}/customer/access/${existingBooking.accessToken}`;
+            const accessLink = `${process.env.FRONTEND_URL || 'https://cafequatro2valetapp.onrender.com'}/customer/access/${existingBooking.accessToken}`;
             return res.status(200).json({
               message: 'Booking already exists',
               booking: existingBooking,
@@ -734,7 +734,7 @@ router.post('/public',
       }
 
       // Generate access link for customer to track
-      const accessLink = `${process.env.FRONTEND_URL || 'https://cafequattro2valetapp.onrender.com'}/customer/access/${booking.accessToken}`;
+      const accessLink = `${process.env.FRONTEND_URL || 'https://cafequatro2valetapp.onrender.com'}/customer/access/${booking.accessToken}`;
 
       // Send SMS + WhatsApp confirmation (idempotent — only if not already sent)
       const claimedForNotif = await Booking.findOneAndUpdate(
