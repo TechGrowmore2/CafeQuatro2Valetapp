@@ -360,8 +360,9 @@ const CustomerBookingForm = () => {
             style={{
               position: 'fixed', inset: 0, zIndex: 1000,
               background: 'rgba(38, 41, 56, 0.7)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              padding: '24px 16px',
+              display: 'flex', alignItems: 'flex-start', justifyContent: 'center',
+              padding: '12px',
+              overflowY: 'auto',
             }}
           >
             <motion.div
@@ -371,23 +372,27 @@ const CustomerBookingForm = () => {
               transition={{ type: 'spring', stiffness: 340, damping: 26 }}
               style={{
                 background: '#FFFFFF',
-                borderRadius: '20px',
-                padding: '32px 28px 28px',
+                borderRadius: '18px',
+                padding: '18px 18px 16px',
                 maxWidth: '420px',
+                margin: 'auto 0',
                 width: '100%',
+                maxHeight: 'calc(100dvh - 24px)',
+                display: 'flex',
+                flexDirection: 'column',
                 boxShadow: '0 20px 60px rgba(38, 41, 56, 0.25)',
                 border: '2px solid rgba(0, 168, 89, 0.2)',
               }}
             >
               {/* Logo */}
-              <div style={{ textAlign: 'center', marginBottom: '20px' }}>
-                <img src={growmoreLogo} alt="Growmore Parking Solutions" style={{ width: '140px', height: 'auto', objectFit: 'contain', marginBottom: '12px' }} />
+              <div style={{ textAlign: 'center', marginBottom: '12px', flexShrink: 0 }}>
+                <img src={growmoreLogo} alt="Growmore Parking Solutions" style={{ width: '96px', height: 'auto', objectFit: 'contain', marginBottom: '6px' }} />
                 <h2 style={{
                   fontFamily: "'Lora', serif",
-                  fontSize: '20px', fontWeight: 700,
-                  color: '#262938', margin: '0 0 4px',
+                  fontSize: '18px', fontWeight: 700,
+                  color: '#262938', margin: '0 0 2px',
                 }}>Welcome to Quattro Ristorante</h2>
-                <p style={{ fontSize: '13px', color: '#64748B', margin: 0 }}>Please read before proceeding</p>
+                <p style={{ fontSize: '12px', color: '#64748B', margin: 0 }}>Please read before proceeding</p>
               </div>
 
               {/* Message */}
@@ -395,32 +400,35 @@ const CustomerBookingForm = () => {
                 background: '#F0FDF4',
                 border: '1.5px solid rgba(0, 168, 89, 0.25)',
                 borderRadius: '14px',
-                padding: '18px 20px',
-                marginBottom: '22px',
-                lineHeight: '1.75',
-                fontSize: '14px',
+                padding: '12px 14px',
+                marginBottom: '14px',
+                lineHeight: '1.5',
+                fontSize: '13.5px',
+                overflowY: 'auto',
+                minHeight: 0,
+                flex: '1 1 auto',
                 color: '#334155',
                 fontFamily: "'Lato', sans-serif",
               }}>
-                <p style={{ margin: '0 0 10px', fontWeight: 700, color: '#00A859' }}>Thank you for visiting Quattro Ristorante.</p>
-                <p style={{ margin: '0 0 8px' }}>Valet services are provided for your convenience. While every care is taken, <strong>Quattro Ristorante cannot be responsible for theft or damage to the vehicle.</strong></p>
-                <p style={{ margin: '0 0 8px' }}>Please ensure <strong>valuable items are safe with you</strong>, outside the car.</p>
-                <p style={{ margin: '0 0 8px' }}>Please allow us <strong>15 mins</strong> to bring the vehicle back to you.</p>
+                <p style={{ margin: '0 0 6px', fontWeight: 700, color: '#00A859' }}>Thank you for visiting Quattro Ristorante.</p>
+                <p style={{ margin: '0 0 6px' }}>Valet services are provided for your convenience. While every care is taken, <strong>Quattro Ristorante cannot be responsible for theft or damage to the vehicle.</strong></p>
+                <p style={{ margin: '0 0 6px' }}>Please ensure <strong>valuable items are safe with you</strong>, outside the car.</p>
+                <p style={{ margin: '0 0 6px' }}>Please allow us <strong>15 mins</strong> to bring the vehicle back to you.</p>
                 <div style={{
-                  margin: '12px 0',
-                  padding: '12px 14px',
+                  margin: '8px 0',
+                  padding: '8px 12px',
                   background: '#FEF3C7',
                   borderRadius: '10px',
                   border: '1.5px solid #FCD34D',
                   color: '#92400E'
                 }}>
-                  <p style={{ margin: '0 0 6px', fontWeight: 800, fontSize: '13.5px' }}>
+                  <p style={{ margin: '0 0 2px', fontWeight: 800, fontSize: '13px' }}>
                     🅿️ Parking Charges:
                   </p>
                   <p style={{ margin: 0, fontSize: '13px', fontWeight: 700, color: '#78350F' }}>
                     • Flat valet charge: <strong>₹{paymentAmount}</strong>
                   </p>
-                  <p style={{ margin: '6px 0 0', fontSize: '11.5px', color: '#B45309' }}>
+                  <p style={{ margin: '2px 0 0', fontSize: '11.5px', color: '#B45309', lineHeight: 1.4 }}>
                     Pay at the time of booking: online via Razorpay or in cash to the valet driver.
                   </p>
                 </div>
@@ -433,7 +441,8 @@ const CustomerBookingForm = () => {
                   setDisclaimerAccepted(true);
                 }}
                 style={{
-                  width: '100%', padding: '14px',
+                  width: '100%', padding: '13px',
+                  flexShrink: 0,
                   background: 'linear-gradient(135deg, #00A859, #008F4C)',
                   color: 'white', border: 'none',
                   borderRadius: '12px', fontSize: '16px',
